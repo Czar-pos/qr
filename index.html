@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador QR Configurable — Estudio Local</title>
+  <style>
+    :root {
+      --azul: #0d47a1;
+      --azul-claro: #1976d2;
+      --verde: #16a34a;
+      --fondo: #f2f6fb;
+      --borde: #cbd5e1;
+      --texto: #0f172a;
+      --suave: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      padding: 20px;
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--azul);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      background: #dbeafe;
+      color: var(--azul);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--azul);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--azul);
+      color: #fff;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .type-btn {
+      border: 1px solid var(--borde);
+      background: #f8fafc;
+      color: var(--texto);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .type-btn.active {
+      border-color: var(--verde);
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--suave);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--borde);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      margin: 18px 0 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 16px;
+      font-weight: 700;
+      color: var(--suave);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--azul);
+      border-bottom-color: var(--azul);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .opt-card {
+      border: 1px solid var(--borde);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .opt-card.active {
+      border-color: var(--azul);
+      background: #eff6ff;
+      color: var(--azul);
+    }
+
+    .colors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .preview-box {
+      text-align: center;
+      position: sticky;
+      top: 18px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: block;
+      margin: 0 auto 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-dl {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: var(--verde);
+    }
+
+    .btn-dl.png { background: var(--azul); }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--suave);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Generador QR Local</span>
+      <span class="badge">Estático · Sin vencimiento</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="step-title"><span class="step-num">1</span> Tipo de contenido</div>
+      <div class="type-grid" id="typeGrid">
+        <button type="button" class="type-btn active" data-type="link">Enlace</button>
+        <button type="button" class="type-btn" data-type="whatsapp">WhatsApp</button>
+        <button type="button" class="type-btn" data-type="text">Texto</button>
+        <button type="button" class="type-btn" data-type="wifi">Wi-Fi</button>
+        <button type="button" class="type-btn" data-type="vcard">Contacto</button>
+      </div>
+
+      <div id="form-link" class="type-form">
+        <div class="field">
+          <label for="urlInput">URL del sitio o canal</label>
+          <input id="urlInput" type="text" value="https://czar-pos.github.io/parroquia-medalla-milagrosa/" />
+        </div>
+      </div>
+
+      <div id="form-whatsapp" class="type-form" style="display:none">
+        <div class="field">
+          <label for="waInput">Enlace de canal o wa.me</label>
+          <input id="waInput" type="text" value="https://whatsapp.com/channel/0029Vb82vTX0gcfHb7QRRN1Y" />
+        </div>
+      </div>
+
+      <div id="form-text" class="type-form" style="display:none">
+        <div class="field">
+          <label for="textInput">Mensaje o texto</label>
+          <textarea id="textInput" rows="3" placeholder="Escribe tu mensaje..."></textarea>
+        </div>
+      </div>
+
+      <div id="form-wifi" class="type-form" style="display:none">
+        <div class="row-2">
+          <div class="field">
+            <label for="wifiSsid">Nombre de red (SSID)</label>
+            <input id="wifiSsid" type="text" placeholder="ParroquiaWiFi" />
+          </div>
+          <div class="field">
+            <label for="wifiEnc">Seguridad</label>
+            <select id="wifiEnc">
+              <option value="WPA">WPA/WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Sin contraseña</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="wifiPass">Contraseña</label>
+          <input id="wifiPass" type="password" placeholder="Contraseña" />
+        </div>
+      </div>
+
+      <div id="form-vcard" class="type-form" style="display:none">
+        <div class="row-2">
+          <div class="field">
+            <label for="vcName">Nombre</label>
+            <input id="vcName" type="text" placeholder="Despacho Parroquial" />
+          </div>
+          <div class="field">
+            <label for="vcTel">Teléfono</label>
+            <input id="vcTel" type="text" placeholder="+573000000000" />
+          </div>
+        </div>
+      </div>
+
+      <div class="step-title" style="margin-top:16px"><span class="step-num">2</span> Diseña tu QR</div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="frame">Frame</button>
+        <button type="button" class="tab-btn" data-tab="shape">Shape</button>
+        <button type="button" class="tab-btn" data-tab="logo">Logo</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-frame">
+        <div class="option-grid" id="frameGrid">
+          <div class="opt-card active" data-frame="none">Sin marco</div>
+          <div class="opt-card" data-frame="poster">Tarjeta</div>
+          <div class="opt-card" data-frame="bottom">Pie Escanéame</div>
+          <div class="opt-card" data-frame="badge">Sello</div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="frameTop">Título superior</label>
+            <input id="frameTop" type="text" value="Parroquia Medalla Milagrosa" />
+          </div>
+          <div class="field">
+            <label for="frameBottom">Texto inferior</label>
+            <input id="frameBottom" type="text" value="ESCANÉAME" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-shape">
+        <div class="option-grid" id="shapeGrid">
+          <div class="opt-card active" data-shape="square">Cuadrados</div>
+          <div class="opt-card" data-shape="dots">Círculos</div>
+          <div class="opt-card" data-shape="rounded">Redondeado</div>
+        </div>
+        <div class="colors-grid">
+          <div class="field">
+            <label for="colorDark">Módulos</label>
+            <input id="colorDark" type="color" value="#0d47a1" />
+          </div>
+          <div class="field">
+            <label for="colorEye">Ojos (esquinas)</label>
+            <input id="colorEye" type="color" value="#0b2e6b" />
+          </div>
+          <div class="field">
+            <label for="colorLight">Fondo QR</label>
+            <input id="colorLight" type="color" value="#ffffff" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="eccSelect">Corrección de errores</label>
+          <select id="eccSelect">
+            <option value="H" selected>Alta (H) — recomendada con logo</option>
+            <option value="Q">Media-Alta (Q)</option>
+            <option value="M">Media (M)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-logo">
+        <div class="field">
+          <label for="logoInput">Imagen del logo (auto-carga 1000265096.jpg si está en la carpeta)</label>
+          <input id="logoInput" type="file" accept="image/*" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label><input type="checkbox" id="chkCenter" checked /> Logo al centro</label>
+          </div>
+          <div class="field">
+            <label><input type="checkbox" id="chkBg" checked /> Fondo suave en tarjeta</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="logoScale">Tamaño del logo central: <span id="logoScaleVal">18%</span></label>
+          <input id="logoScale" type="range" min="12" max="24" value="18" />
+        </div>
+      </div>
+    </section>
+
+    <aside class="card preview-box">
+      <div class="step-title" style="justify-content:center"><span class="step-num">3</span> Vista previa y descarga</div>
+      <canvas id="outCanvas" width="1080" height="1350"></canvas>
+      <div class="actions">
+        <button type="button" class="btn-dl" id="dlJpg">Descargar JPG</button>
+        <button type="button" class="btn-dl png" id="dlPng">Descargar PNG</button>
+      </div>
+      <div class="status" id="status">Listo.</div>
+    </aside>
+  </main>
+
+  <!-- Librería QR para obtener la matriz de módulos real -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script>
+    const state = {
+      type: 'link',
+      frame: 'poster',
+      shape: 'square',
+      logoImg: null
+    };
+
+    const canvas = document.getElementById('outCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusEl = document.getElementById('status');
+
+    // Intento automático con el logo oficial si está en la misma carpeta
+    const autoLogo = new Image();
+    autoLogo.onload = () => { state.logoImg = autoLogo; renderQR(); };
+    autoLogo.src = '1000265096.jpg';
+
+    document.getElementById('logoInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { state.logoImg = img; renderQR(); };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    // Tipos de contenido
+    document.querySelectorAll('.type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = btn.dataset.type;
+        document.querySelectorAll('.type-form').forEach((f) => (f.style.display = 'none'));
+        document.getElementById(`form-${state.type}`).style.display = 'block';
+        renderQR();
+      });
+    });
+
+    // Pestañas de diseño
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    function bindOptGrid(gridId, key) {
+      document.querySelectorAll(`#${gridId} .opt-card`).forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll(`#${gridId} .opt-card`).forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          state[key] = card.dataset[key];
+          renderQR();
+        });
+      });
+    }
+    bindOptGrid('frameGrid', 'frame');
+    bindOptGrid('shapeGrid', 'shape');
+
+    document.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (el.id === 'logoInput') return;
+      el.addEventListener('input', () => {
+        document.getElementById('logoScaleVal').textContent = `${document.getElementById('logoScale').value}%`;
+        renderQR();
+      });
+    });
+
+    function getPayload() {
+      if (state.type === 'link') return document.getElementById('urlInput').value.trim();
+      if (state.type === 'whatsapp') return document.getElementById('waInput').value.trim();
+      if (state.type === 'text') return document.getElementById('textInput').value.trim();
+      if (state.type === 'wifi') {
+        const ssid = document.getElementById('wifiSsid').value.trim();
+        const enc = document.getElementById('wifiEnc').value;
+        const pass = document.getElementById('wifiPass').value;
+        return `WIFI:T:${enc};S:${ssid};P:${pass};;`;
+      }
+      if (state.type === 'vcard') {
+        const name = document.getElementById('vcName').value.trim();
+        const tel = document.getElementById('vcTel').value.trim();
+        return `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${tel}\nEND:VCARD`;
+      }
+      return '';
+    }
+
+    function isFinderModule(r, c, count) {
+      const inTL = r < 7 && c < 7;
+      const inTR = r < 7 && c >= count - 7;
+      const inBL = r >= count - 7 && c < 7;
+      return inTL || inTR || inBL;
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+
+    async function renderQR() {
+      const payload = getPayload();
+      if (!payload) {
+        statusEl.textContent = 'Ingresa contenido para generar el QR.';
+        return;
+      }
+      if (typeof QRCode === 'undefined') {
+        statusEl.textContent = 'Requiere conexión para cargar qrcode.min.js.';
+        return;
+      }
+
+      const ecc = document.getElementById('eccSelect').value;
+      const qrData = QRCode.create(payload, { errorCorrectionLevel: ecc });
+      const count = qrData.modules.size;
+      const data = qrData.modules.data;
+
+      const darkColor = document.getElementById('colorDark').value;
+      const eyeColor = document.getElementById('colorEye').value;
+      const lightColor = document.getElementById('colorLight').value;
+      const topText = document.getElementById('frameTop').value.trim();
+      const botText = document.getElementById('frameBottom').value.trim();
+      const showCenter = document.getElementById('chkCenter').checked;
+      const showBg = document.getElementById('chkBg').checked;
+      const logoPct = Number(document.getElementById('logoScale').value) / 100;
+
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Fondo general
+      ctx.fillStyle = '#f4f8fc';
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.logoImg && showBg && state.frame !== 'none') {
+        ctx.save();
+        ctx.globalAlpha = 0.08;
+        ctx.drawImage(state.logoImg, 90, 220, W - 180, W - 180);
+        ctx.restore();
+      }
+
+      let qrBox = 780;
+      let qrX = (W - qrBox) / 2;
+      let qrY = 250;
+
+      if (state.frame === 'none') {
+        qrBox = 960;
+        qrX = (W - qrBox) / 2;
+        qrY = (H - qrBox) / 2;
+      } else {
+        ctx.fillStyle = eyeColor;
+        ctx.textAlign = 'center';
+        ctx.font = '800 42px system-ui, sans-serif';
+        ctx.fillText(topText || 'Código QR', W / 2, 115);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = eyeColor;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.roundRect(qrX - 30, qrY - 30, qrBox + 60, qrBox + 60, 36);
+        ctx.fill();
+        ctx.stroke();
+
+        if (state.frame === 'bottom' || state.frame === 'poster') {
+          ctx.fillStyle = eyeColor;
+          ctx.font = '800 40px system-ui, sans-serif';
+          ctx.fillText(botText || 'ESCANÉAME', W / 2, qrY + qrBox + 115);
+        }
+      }
+
+      // Fondo del QR
+      ctx.fillStyle = lightColor;
+      ctx.fillRect(qrX, qrY, qrBox, qrBox);
+
+      const margin = 4;
+      const cell = qrBox / (count + margin * 2);
+
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (!data[r * count + c]) continue;
+          const x = qrX + (c + margin) * cell;
+          const y = qrY + (r + margin) * cell;
+          const isEye = isFinderModule(r, c, count);
+          ctx.fillStyle = isEye ? eyeColor : darkColor;
+
+          if (state.shape === 'dots' && !isEye) {
+            ctx.beginPath();
+            ctx.arc(x + cell / 2, y + cell / 2, cell * 0.44, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (state.shape === 'rounded' && !isEye) {
+            drawRoundRect(x + 0.5, y + 0.5, cell - 1, cell - 1, cell * 0.35);
+          } else {
+            ctx.fillRect(x, y, cell + 0.4, cell + 0.4);
+          }
+        }
+      }
+
+      // Logo central
+      if (state.logoImg && showCenter) {
+        const rad = (qrBox * logoPct) / 2;
+        const cx = qrX + qrBox / 2;
+        const cy = qrY + qrBox / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad + 14, 0, Math.PI * 2);
+        ctx.fillStyle = lightColor;
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = eyeColor;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(state.logoImg, cx - rad, cy - rad, rad * 2, rad * 2);
+        ctx.restore();
+      }
+
+      if (state.frame === 'badge') {
+        ctx.save();
+        ctx.strokeStyle = eyeColor;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, 505, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      statusEl.textContent = 'QR listo. Pruébalo con dos cámaras antes de imprimir.';
+    }
+
+    document.getElementById('dlJpg').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'qr-configurado.jpg';
+      a.href = canvas.toDataURL('image/jpeg', 0.95);
+      a.click();
+    });
+
+    document.getElementById('dlPng').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'qr-configurado.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    window.addEventListener('load', renderQR);
+  </script>
+</body>
+</html>
