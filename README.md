@@ -1,0 +1,2 @@
+# qr
+Codificador de QR
