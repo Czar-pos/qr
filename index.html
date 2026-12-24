@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador QR Configurable</title>
+  <title>Generador QR Configurable — Estudio Local</title>
   <style>
     :root {
       --azul: #0d47a1;
@@ -22,276 +22,345 @@
       color: var(--texto);
       padding: 20px;
     }
+    .topbar {
+      max-width: 1140px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.25rem; color: var(--azul); }
+    .badge {
+      font-size: 0.78rem;
+      background: #dbeafe;
+      color: var(--azul);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
     .layout {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
+      grid-template-columns: 1.3fr 0.9fr;
       gap: 20px;
       align-items: start;
     }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
     .card {
-      background: #fff;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 20px;
       padding: 22px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
     }
-    h1 { margin: 0 0 14px; font-size: 1.3rem; color: var(--azul); }
+    .step-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--azul);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px;
+      background: var(--azul); color: #fff; font-size: 0.82rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .type-btn {
+      border: 1px solid var(--borde); background: #f8fafc; color: var(--texto);
+      border-radius: 12px; padding: 9px 8px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .type-btn.active { border-color: var(--verde); background: #ecfdf5; color: #166534; }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--suave); margin-bottom: 5px; }
-    input[type="text"], select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--borde);
-      font-size: 0.94rem;
+    .field label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--suave); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--borde); font-size: 0.92rem; font-family: inherit;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .colors-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    input[type="color"] { width: 100%; height: 38px; border: 1px solid var(--borde); border-radius: 10px; padding: 2px; background: #fff; }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #fff;
-      background: var(--azul-claro);
+    input[type="color"] {
+      width: 100%; height: 38px; border: 1px solid var(--borde);
+      border-radius: 10px; padding: 2px; background: #fff; cursor: pointer;
     }
-    button.verde { background: var(--verde); }
-    button.azul { background: var(--azul); }
     .preview-box { text-align: center; position: sticky; top: 18px; }
     canvas {
-      width: 100%;
-      max-width: 420px;
-      height: auto;
-      border-radius: 16px;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      display: block;
-      margin: 0 auto 12px;
+      width: 100%; max-width: 390px; height: auto;
+      border-radius: 16px; border: 1px solid #cbd5e1;
+      background: #ffffff; display: block; margin: 0 auto 14px;
     }
-    .status { font-size: 0.86rem; color: var(--suave); min-height: 22px; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    button.action-btn {
+      border: none; border-radius: 12px; padding: 11px 16px;
+      font-weight: 800; cursor: pointer; color: #fff; background: var(--azul-claro);
+    }
+    button.action-btn.jpg { background: var(--verde); }
+    button.action-btn.png { background: var(--azul); }
+    .status { margin-top: 10px; font-size: 0.85rem; color: var(--suave); min-height: 20px; }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand">Generador QR Configurable</div>
+    <span class="badge">Estático · Sin vencimiento</span>
+  </header>
+
   <main class="layout">
     <section class="card">
-      <h1>Configurador de Código QR</h1>
-
-      <div class="field">
-        <label for="urlInput">Enlace o texto del QR</label>
-        <input id="urlInput" type="text" value="https://czar-pos.github.io/parroquia-medalla-milagrosa/" />
+      <div class="step-title"><span class="step-num">1</span> Contenido</div>
+      <div class="type-grid" id="typeGrid">
+        <button type="button" class="type-btn active" data-type="link">Enlace</button>
+        <button type="button" class="type-btn" data-type="whatsapp">WhatsApp</button>
+        <button type="button" class="type-btn" data-type="text">Texto</button>
+        <button type="button" class="type-btn" data-type="wifi">Wi-Fi</button>
+        <button type="button" class="type-btn" data-type="vcard">Contacto</button>
       </div>
 
+      <div id="form-link" class="type-form">
+        <div class="field">
+          <label for="urlInput">URL del sitio o canal</label>
+          <input id="urlInput" type="text" value="https://czar-pos.github.io/parroquia-medalla-milagrosa/" />
+        </div>
+      </div>
+      <div id="form-whatsapp" class="type-form" style="display:none">
+        <div class="field">
+          <label for="waInput">Enlace de canal o wa.me</label>
+          <input id="waInput" type="text" value="https://whatsapp.com/channel/0029Vb82vTX0gcfHb7QRRN1Y" />
+        </div>
+      </div>
+      <div id="form-text" class="type-form" style="display:none">
+        <div class="field">
+          <label for="textInput">Mensaje</label>
+          <textarea id="textInput" rows="3" placeholder="Escribe tu mensaje..."></textarea>
+        </div>
+      </div>
+      <div id="form-wifi" class="type-form" style="display:none">
+        <div class="row-2">
+          <div class="field"><label for="wifiSsid">SSID</label><input id="wifiSsid" type="text" /></div>
+          <div class="field">
+            <label for="wifiEnc">Seguridad</label>
+            <select id="wifiEnc"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Sin clave</option></select>
+          </div>
+        </div>
+        <div class="field"><label for="wifiPass">Contraseña</label><input id="wifiPass" type="password" /></div>
+      </div>
+      <div id="form-vcard" class="type-form" style="display:none">
+        <div class="row-2">
+          <div class="field"><label for="vcName">Nombre</label><input id="vcName" type="text" /></div>
+          <div class="field"><label for="vcTel">Teléfono</label><input id="vcTel" type="text" /></div>
+        </div>
+      </div>
+
+      <div class="step-title" style="margin-top:14px"><span class="step-num">2</span> Estilo, colores y marco</div>
       <div class="row-2">
         <div class="field">
-          <label for="shapeSelect">Forma de módulos</label>
+          <label for="frameSelect">Marco</label>
+          <select id="frameSelect">
+            <option value="poster" selected>Tarjeta con título y pie</option>
+            <option value="bottom">Marco con pie Escanéame</option>
+            <option value="none">Sin marco (solo QR)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shapeSelect">Figura de módulos</label>
           <select id="shapeSelect">
             <option value="square" selected>Cuadrados</option>
             <option value="dots">Círculos</option>
-            <option value="rounded">Redondeados</option>
+            <option value="rounded">Redondeado</option>
           </select>
         </div>
-        <div class="field">
-          <label for="frameSelect">Marco / Tarjeta</label>
-          <select id="frameSelect">
-            <option value="poster" selected>Tarjeta con título y pie</option>
-            <option value="none">Solo QR (sin marco)</option>
-          </select>
-        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field"><label for="frameTop">Título superior</label><input id="frameTop" type="text" value="Parroquia Medalla Milagrosa" /></div>
+        <div class="field"><label for="frameBottom">Texto inferior</label><input id="frameBottom" type="text" value="ESCANÉAME" /></div>
       </div>
 
       <div class="colors-grid">
-        <div class="field">
-          <label for="colorDark">Módulos</label>
-          <input id="colorDark" type="color" value="#0d47a1" />
-        </div>
-        <div class="field">
-          <label for="colorEye">Ojos</label>
-          <input id="colorEye" type="color" value="#0b2e6b" />
-        </div>
-        <div class="field">
-          <label for="colorLight">Fondo QR</label>
-          <input id="colorLight" type="color" value="#ffffff" />
-        </div>
+        <div class="field"><label for="colorDark">Módulos</label><input id="colorDark" type="color" value="#0d47a1" /></div>
+        <div class="field"><label for="colorEye">Ojos</label><input id="colorEye" type="color" value="#0b2e6b" /></div>
+        <div class="field"><label for="colorLight">Fondo QR</label><input id="colorLight" type="color" value="#ffffff" /></div>
       </div>
 
+      <div class="step-title" style="margin-top:14px"><span class="step-num">3</span> Imagen y posición</div>
+      <div class="field">
+        <label for="logoInput">Escoger imagen (logo, virgen o ícono)</label>
+        <input id="logoInput" type="file" accept="image/*" />
+      </div>
       <div class="row-2">
         <div class="field">
-          <label for="logoInput">Escoger imagen (logo o Virgen)</label>
-          <input id="logoInput" type="file" accept="image/*" />
-        </div>
-        <div class="field">
-          <label for="posSelect">Dónde colocar la imagen</label>
-          <select id="posSelect">
-            <option value="both" selected>Centro del QR + Fondo suave</option>
-            <option value="center">Solo centro del QR</option>
-            <option value="bg">Solo fondo de la tarjeta</option>
-            <option value="corner">Esquina inferior</option>
+          <label for="imgPosition">Dónde colocar la imagen</label>
+          <select id="imgPosition">
+            <option value="center" selected>En el centro del QR</option>
+            <option value="background">De fondo (marca de agua)</option>
+            <option value="both">Centro y fondo</option>
             <option value="none">Sin imagen</option>
           </select>
         </div>
-      </div>
-
-      <div class="row-2">
         <div class="field">
-          <label for="logoSize">Tamaño imagen central: <span id="logoSizeVal">18%</span></label>
-          <input id="logoSize" type="range" min="12" max="24" value="18" />
-        </div>
-        <div class="field">
-          <label for="bgOpacity">Opacidad fondo: <span id="bgOpacityVal">10%</span></label>
-          <input id="bgOpacity" type="range" min="4" max="25" value="10" />
+          <label for="logoScale">Tamaño central: <span id="logoScaleVal">18%</span></label>
+          <input id="logoScale" type="range" min="12" max="24" value="18" />
         </div>
       </div>
-
-      <div class="row-2">
-        <div class="field">
-          <label for="topText">Título superior</label>
-          <input id="topText" type="text" value="Parroquia Medalla Milagrosa" />
-        </div>
-        <div class="field">
-          <label for="botText">Texto inferior</label>
-          <input id="botText" type="text" value="ESCANÉAME" />
-        </div>
-      </div>
-
-      <div class="controls">
-        <button type="button" id="btnGen">Generar / Actualizar QR</button>
-        <button type="button" class="verde" id="btnJpg">Descargar JPG</button>
-        <button type="button" class="azul" id="btnPng">Descargar PNG</button>
+      <div class="field">
+        <label for="eccSelect">Corrección de errores</label>
+        <select id="eccSelect">
+          <option value="H" selected>Alta (H) — recomendada con imagen central</option>
+          <option value="Q">Media-Alta (Q)</option>
+          <option value="M">Media (M)</option>
+        </select>
       </div>
     </section>
 
     <aside class="card preview-box">
-      <h1>Vista previa</h1>
-      <canvas id="canvas" width="1080" height="1350"></canvas>
-      <div class="status" id="status">Inicializando...</div>
+      <div class="step-title" style="justify-content:center"><span class="step-num">4</span> Vista previa</div>
+      <canvas id="outCanvas" width="1080" height="1350"></canvas>
+      <div class="actions">
+        <button type="button" class="action-btn" id="renderBtn">Actualizar vista</button>
+        <button type="button" class="action-btn jpg" id="dlJpg">Descargar JPG</button>
+        <button type="button" class="action-btn png" id="dlPng">Descargar PNG</button>
+      </div>
+      <div class="status" id="status">Cargando generador...</div>
     </aside>
   </main>
 
+  <!-- Carga con respaldo automático por si un CDN falla -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script>
-    const canvas = document.getElementById('canvas');
+    let currentType = 'link';
+    let uploadedImg = null;
+    const canvas = document.getElementById('outCanvas');
     const ctx = canvas.getContext('2d');
     const statusEl = document.getElementById('status');
-    let logoImg = null;
 
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    async function ensureQRCode() {
-      if (typeof window.QRCode !== 'undefined') return true;
-      const cdns = [
-        'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js',
-        'https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'
-      ];
-      for (const url of cdns) {
-        try {
-          await loadScript(url);
-          if (typeof window.QRCode !== 'undefined') return true;
-        } catch {}
-      }
-      return false;
-    }
-
-    // Intento automático con el logo oficial si está en la misma carpeta
-    const autoLogo = new Image();
-    autoLogo.onload = () => { logoImg = autoLogo; renderQR(); };
-    autoLogo.src = '1000265096.jpg';
+    // Auto-cargar logo local si existe en la misma carpeta
+    const autoImg = new Image();
+    autoImg.onload = () => { if (!uploadedImg) { uploadedImg = autoImg; renderQR(); } };
+    autoImg.src = '1000265096.jpg';
 
     document.getElementById('logoInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
-        img.onload = () => { logoImg = img; renderQR(); };
+        img.onload = () => { uploadedImg = img; renderQR(); };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    function isEye(r, c, count) {
+    document.querySelectorAll('.type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentType = btn.dataset.type;
+        document.querySelectorAll('.type-form').forEach((f) => (f.style.display = 'none'));
+        document.getElementById(`form-${currentType}`).style.display = 'block';
+        renderQR();
+      });
+    });
+
+    document.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (el.id === 'logoInput') return;
+      el.addEventListener('input', () => {
+        document.getElementById('logoScaleVal').textContent = `${document.getElementById('logoScale').value}%`;
+        renderQR();
+      });
+      el.addEventListener('change', renderQR);
+    });
+
+    function getPayload() {
+      if (currentType === 'link') return document.getElementById('urlInput').value.trim();
+      if (currentType === 'whatsapp') return document.getElementById('waInput').value.trim();
+      if (currentType === 'text') return document.getElementById('textInput').value.trim();
+      if (currentType === 'wifi') {
+        const s = document.getElementById('wifiSsid').value.trim();
+        const e = document.getElementById('wifiEnc').value;
+        const p = document.getElementById('wifiPass').value;
+        return `WIFI:T:${e};S:${s};P:${p};;`;
+      }
+      if (currentType === 'vcard') {
+        const n = document.getElementById('vcName').value.trim();
+        const t = document.getElementById('vcTel').value.trim();
+        return `BEGIN:VCARD\nVERSION:3.0\nFN:${n}\nTEL:${t}\nEND:VCARD`;
+      }
+      return '';
+    }
+
+    function isFinder(r, c, count) {
       return (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
     }
 
-    async function renderQR() {
-      const ok = await ensureQRCode();
-      const text = document.getElementById('urlInput').value.trim();
-      if (!text) {
-        statusEl.textContent = 'Escribe un enlace o texto.';
+    function renderQR() {
+      const payload = getPayload();
+      if (!payload) {
+        statusEl.textContent = 'Escribe un enlace o contenido para generar el QR.';
         return;
       }
-      if (!ok) {
-        statusEl.textContent = 'No se pudo cargar la librería QR (verifica conexión a internet).';
+      if (typeof QRCode === 'undefined' || typeof QRCode.create !== 'function') {
+        statusEl.textContent = 'No cargó la librería QR (revisa tu conexión a internet o recarga).';
         return;
       }
 
-      const qr = window.QRCode.create(text, { errorCorrectionLevel: 'H' });
-      const count = qr.modules.size;
-      const data = qr.modules.data;
+      const ecc = document.getElementById('eccSelect').value;
+      const qrData = QRCode.create(payload, { errorCorrectionLevel: ecc });
+      const count = qrData.modules.size;
+      const modules = qrData.modules.data;
 
-      const shape = document.getElementById('shapeSelect').value;
       const frame = document.getElementById('frameSelect').value;
-      const pos = document.getElementById('posSelect').value;
+      const shape = document.getElementById('shapeSelect').value;
       const dark = document.getElementById('colorDark').value;
       const eye = document.getElementById('colorEye').value;
       const light = document.getElementById('colorLight').value;
-      const logoPct = Number(document.getElementById('logoSize').value) / 100;
-      const bgAlpha = Number(document.getElementById('bgOpacity').value) / 100;
-      const topText = document.getElementById('topText').value.trim();
-      const botText = document.getElementById('botText').value.trim();
-
-      document.getElementById('logoSizeVal').textContent = `${Math.round(logoPct * 100)}%`;
-      document.getElementById('bgOpacityVal').textContent = `${Math.round(bgAlpha * 100)}%`;
+      const topText = document.getElementById('frameTop').value.trim();
+      const botText = document.getElementById('frameBottom').value.trim();
+      const pos = document.getElementById('imgPosition').value;
+      const pct = Number(document.getElementById('logoScale').value) / 100;
 
       const W = canvas.width;
       const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#f4f8fc';
       ctx.fillRect(0, 0, W, H);
 
-      if (logoImg && (pos === 'bg' || pos === 'both')) {
+      if (uploadedImg && (pos === 'background' || pos === 'both')) {
         ctx.save();
-        ctx.globalAlpha = bgAlpha;
-        ctx.drawImage(logoImg, 80, 200, W - 160, W - 160);
+        ctx.globalAlpha = 0.10;
+        ctx.drawImage(uploadedImg, 70, 180, W - 140, W - 140);
         ctx.restore();
       }
 
-      let qrBox = 760;
-      let qrX = (W - qrBox) / 2;
-      let qrY = 230;
-
+      let qrBox = 780, qrX = (W - 780) / 2, qrY = 250;
       if (frame === 'none') {
-        qrBox = 940;
-        qrX = (W - qrBox) / 2;
-        qrY = (H - qrBox) / 2;
+        qrBox = 960; qrX = (W - 960) / 2; qrY = (H - 960) / 2;
       } else {
         ctx.fillStyle = eye;
         ctx.textAlign = 'center';
         ctx.font = '800 42px system-ui, sans-serif';
-        ctx.fillText(topText || 'Código QR', W / 2, 110);
+        ctx.fillText(topText || 'Código QR', W / 2, 115);
 
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = eye;
         ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.roundRect(qrX - 28, qrY - 28, qrBox + 56, qrBox + 56, 36);
+        ctx.roundRect(qrX - 30, qrY - 30, qrBox + 60, qrBox + 60, 36);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = eye;
         ctx.font = '800 40px system-ui, sans-serif';
-        ctx.fillText(botText || 'ESCANÉAME', W / 2, qrY + qrBox + 112);
+        ctx.fillText(botText || 'ESCANÉAME', W / 2, qrY + qrBox + 115);
       }
 
       ctx.fillStyle = light;
@@ -302,10 +371,10 @@
 
       for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
-          if (!data[r * count + c]) continue;
+          if (!modules[r * count + c]) continue;
           const x = qrX + (c + margin) * cell;
           const y = qrY + (r + margin) * cell;
-          const eyeMod = isEye(r, c, count);
+          const eyeMod = isFinder(r, c, count);
           ctx.fillStyle = eyeMod ? eye : dark;
 
           if (shape === 'dots' && !eyeMod) {
@@ -322,8 +391,8 @@
         }
       }
 
-      if (logoImg && (pos === 'center' || pos === 'both')) {
-        const rad = (qrBox * logoPct) / 2;
+      if (uploadedImg && (pos === 'center' || pos === 'both')) {
+        const rad = (qrBox * pct) / 2;
         const cx = qrX + qrBox / 2;
         const cy = qrY + qrBox / 2;
 
@@ -339,45 +408,30 @@
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(logoImg, cx - rad, cy - rad, rad * 2, rad * 2);
+        ctx.drawImage(uploadedImg, cx - rad, cy - rad, rad * 2, rad * 2);
         ctx.restore();
       }
 
-      if (logoImg && pos === 'corner') {
-        const s = 140;
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(W - s - 48, H - s - 48, s, s, 24);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.clip();
-        ctx.drawImage(logoImg, W - s - 48, H - s - 48, s, s);
-        ctx.restore();
-      }
-
-      statusEl.textContent = 'Vista previa actualizada. Escanéalo antes de imprimir.';
+      statusEl.textContent = 'Vista previa actualizada. Pruébalo con dos celulares antes de imprimir.';
     }
 
-    document.getElementById('btnGen').addEventListener('click', renderQR);
-    document.querySelectorAll('input, select').forEach((el) => {
-      if (el.id !== 'logoInput') el.addEventListener('input', renderQR);
-    });
+    document.getElementById('renderBtn').addEventListener('click', renderQR);
 
-    document.getElementById('btnJpg').addEventListener('click', () => {
+    document.getElementById('dlJpg').addEventListener('click', () => {
       const a = document.createElement('a');
       a.download = 'qr-configurado.jpg';
       a.href = canvas.toDataURL('image/jpeg', 0.95);
       a.click();
     });
 
-    document.getElementById('btnPng').addEventListener('click', () => {
+    document.getElementById('dlPng').addEventListener('click', () => {
       const a = document.createElement('a');
       a.download = 'qr-configurado.png';
       a.href = canvas.toDataURL('image/png');
       a.click();
     });
 
-    renderQR();
+    window.addEventListener('load', () => setTimeout(renderQR, 150));
   </script>
 </body>
 </html>
